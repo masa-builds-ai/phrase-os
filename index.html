@@ -94,6 +94,29 @@ label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:12p
 .result{background:var(--input);border:1px solid var(--line);padding:13px;border-radius:12px;margin:10px 0}
 .result textarea{margin-top:10px;min-height:74px;background:var(--card)}
 .result-source{font-size:17px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px}
+.nuance{
+margin-top:12px;
+padding-top:12px;
+border-top:1px solid var(--line);
+}
+.nuance-title{
+font-size:12px;
+font-weight:600;
+color:var(--muted);
+margin-bottom:6px;
+}
+.nuance-text{
+font-size:13px;
+color:var(--muted);
+line-height:1.7;
+white-space:pre-wrap;
+overflow-wrap:anywhere;
+}
+.history-nuance{
+margin:6px 0 14px;
+padding-left:10px;
+border-left:2px solid var(--line);
+}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stat{padding:15px;background:var(--input);border-radius:12px;border:1px solid var(--line)}
@@ -142,7 +165,7 @@ box-shadow:0 4px 20px #0003;
 </div>
 <h1>PHRASE OS</h1>
 <div class="subtitle" data-i="subtitle"></div>
-<div class="version">v1.1.1</div>
+<div class="version">v1.1.2</div>
 </header>
 
 <section class="card">
@@ -230,20 +253,21 @@ box-shadow:0 4px 20px #0003;
 </section>
 
 <footer>
-PHRASE OS v1.1.1<br>
+PHRASE OS v1.1.2<br>
 100 Days of Building — DAY 9<br>
 Build. Learn. Repeat.<br>
 AI: Google Gemma 4 / Cloudflare Workers AI<br>
 <a href="https://github.com/masa-builds-ai/phrase-os" target="_blank" rel="noopener">GitHub</a>
 </footer>
 </main>
+
 <div id="toast" class="hidden" role="status"></div>
 
 <script>
 "use strict";
 
 const KEY="phrase-os-v1";
-const VERSION="1.1.1";
+const VERSION="1.1.2";
 const AI_URL="https://phrase-os-ai.mmsally331-6e8.workers.dev/translate";
 const SITE_KEY="0x4AAAAAAGl6Z3AwJy_iv6Ed";
 
@@ -344,11 +368,12 @@ manual:"手動入力",
 clear:"クリア",
 privacy:"AI翻訳は外部サービスを使用します。個人情報や機密情報は入力しないでください。翻訳結果は保存前に確認してください。",
 results:"翻訳結果",
+nuance:"ニュアンス",
 copy:"コピー",
 copyAll:"すべてコピー",
 category:"カテゴリ",
 note:"メモ",
-notePlaceholder:"発音・使い方・ニュアンスなど",
+notePlaceholder:"発音・使い方・自分のメモなど",
 savePhrase:"フレーズを保存",
 updatePhrase:"変更を保存",
 cancel:"閉じる",
@@ -379,6 +404,7 @@ translated:"翻訳完了。保存前に内容を確認してください。",
 partial:"一部の翻訳に失敗しました。空欄は手動で入力できます。",
 failed:"翻訳できませんでした。再試行するか手動入力してください。",
 notConfigured:"AI翻訳サーバーの設定が完了していません。",
+serverUpdating:"AI翻訳サーバーの更新を確認してください。",
 limitReached:"利用上限に達した可能性があります。時間をおいて再試行してください。",
 manualReady:"各言語の翻訳を手動で入力できます。",
 needTranslation:"翻訳を1つ以上入力してください",
@@ -420,11 +446,12 @@ manual:"Enter manually",
 clear:"Clear",
 privacy:"AI translation uses an external service. Do not enter personal or confidential information. Review translations before saving.",
 results:"Translation results",
+nuance:"Nuance",
 copy:"Copy",
 copyAll:"Copy all",
 category:"Category",
 note:"Notes",
-notePlaceholder:"Pronunciation, usage, nuances, etc.",
+notePlaceholder:"Pronunciation, usage, personal notes, etc.",
 savePhrase:"Save phrase",
 updatePhrase:"Save changes",
 cancel:"Close",
@@ -455,6 +482,7 @@ translated:"Translation complete. Review before saving.",
 partial:"Some translations failed. Fill in empty results manually.",
 failed:"Translation failed. Try again or enter translations manually.",
 notConfigured:"The AI translation server is not configured yet.",
+serverUpdating:"Please check the AI translation server update.",
 limitReached:"The usage limit may have been reached. Try again later.",
 manualReady:"Enter each translation manually.",
 needTranslation:"Enter at least one translation",
@@ -511,22 +539,50 @@ typeof p.createdAt==="string"&&
 Number.isFinite(Date.parse(p.createdAt));
 }
 
+function normalizeNuances(raw,translations){
+if(!raw||
+typeof raw!=="object"||
+Array.isArray(raw)){
+return {};
+}
+
+return Object.fromEntries(
+Object.entries(raw).filter(([code,value])=>
+validLanguage(code)&&
+Object.hasOwn(translations,code)&&
+typeof value==="string"&&
+value.trim()
+)
+);
+}
+
 function normalize(raw){
 const d=defaults();
 if(!raw||typeof raw!=="object")return d;
+
 d.ui=raw.ui==="en"?"en":"ja";
 d.theme=raw.theme==="light"?"light":"dark";
 d.tone=Object.hasOwn(TONES,raw.tone)?raw.tone:"natural";
+
 if(Array.isArray(raw.selected)){
-const a=[...new Set(raw.selected.filter(validLanguage))].slice(0,8);
+const a=[...new Set(
+raw.selected.filter(validLanguage)
+)].slice(0,8);
+
 if(a.length)d.selected=a;
 }
-if(validLanguage(raw.source))d.source=raw.source;
+
+if(validLanguage(raw.source)){
+d.source=raw.source;
+}
+
 if(!d.selected.includes(d.source)){
 d.selected=[d.source,...d.selected].slice(0,8);
 }
+
 if(Array.isArray(raw.phrases)){
 const seen=new Set();
+
 d.phrases=raw.phrases.filter(p=>{
 if(!validPhrase(p)||seen.has(p.id))return false;
 seen.add(p.id);
@@ -536,7 +592,12 @@ id:p.id,
 text:p.text,
 source:p.source,
 translations:{...p.translations},
-category:Object.hasOwn(CATEGORIES,p.category)?p.category:"other",
+nuances:normalizeNuances(
+p.nuances,
+p.translations
+),
+category:Object.hasOwn(CATEGORIES,p.category)?
+p.category:"other",
 note:typeof p.note==="string"?p.note:"",
 favorite:!!p.favorite,
 createdAt:p.createdAt,
@@ -545,6 +606,7 @@ Number.isFinite(Date.parse(p.updatedAt))?
 p.updatedAt:p.createdAt
 }));
 }
+
 return d;
 }
 
@@ -574,9 +636,13 @@ const t=k=>TEXT[state.ui][k]||k;
 
 function persist(){
 try{
-if(loadError)throw new Error("Unreadable existing storage");
+if(loadError){
+throw new Error("Unreadable existing storage");
+}
+
 localStorage.setItem(KEY,JSON.stringify(state));
 return true;
+
 }catch(e){
 toast(t("storageError"));
 return false;
@@ -586,7 +652,9 @@ return false;
 function changeState(next){
 const previous=state;
 state=next;
+
 if(persist())return true;
+
 state=previous;
 return false;
 }
@@ -606,19 +674,26 @@ return l?l[4]+" "+languageName(code):code;
 }
 
 function targetLanguages(){
-return state.selected.filter(code=>code!==state.source);
+return state.selected.filter(
+code=>code!==state.source
+);
 }
 
 function sortedLanguages(){
-const locale=state.ui==="ja"?"ja-JP":"en-US";
+const locale=state.ui==="ja"?
+"ja-JP":"en-US";
+
 const collator=new Intl.Collator(locale,{
 sensitivity:"base"
 });
+
 return [...LANGUAGES].sort((a,b)=>{
 const first=state.ui==="ja"?
 JAPANESE_READINGS[a[0]]:a[2];
+
 const second=state.ui==="ja"?
 JAPANESE_READINGS[b[0]]:b[2];
+
 return collator.compare(first,second);
 });
 }
@@ -662,6 +737,7 @@ function toast(message){
 $("toast").textContent=message;
 $("toast").classList.remove("hidden");
 clearTimeout(toastTimer);
+
 toastTimer=setTimeout(()=>
 $("toast").classList.add("hidden"),2400);
 }
@@ -673,21 +749,30 @@ renderStatus();
 }
 
 function renderStatus(){
-$("translationStatus").textContent=statusKey?t(statusKey):"";
-$("translationStatus").classList.toggle("error",statusError);
+$("translationStatus").textContent=
+statusKey?t(statusKey):"";
+
+$("translationStatus").classList.toggle(
+"error",statusError
+);
 }
 
 function applyUI(){
 document.documentElement.lang=state.ui;
 document.documentElement.dataset.theme=state.theme;
-document.querySelector('meta[name="theme-color"]').content=
-state.theme==="dark"?"#0c1421":"#f2f5fa";
+
+document.querySelector(
+'meta[name="theme-color"]'
+).content=state.theme==="dark"?
+"#0c1421":"#f2f5fa";
 
 document.querySelectorAll("[data-i]").forEach(el=>{
 el.textContent=t(el.dataset.i);
 });
 
-$("langToggle").textContent=state.ui==="ja"?"EN":"JP";
+$("langToggle").textContent=
+state.ui==="ja"?"EN":"JP";
+
 $("themeToggle").textContent=
 state.theme==="dark"?t("light"):t("dark");
 
@@ -709,14 +794,22 @@ updateBytes();
 
 function toggleUI(){
 if(busy)return;
-if(changeState({...state,ui:state.ui==="ja"?"en":"ja"})){
+
+if(changeState({
+...state,
+ui:state.ui==="ja"?"en":"ja"
+})){
 applyUI();
 }
 }
 
 function toggleTheme(){
 if(busy)return;
-if(changeState({...state,theme:state.theme==="dark"?"light":"dark"})){
+
+if(changeState({
+...state,
+theme:state.theme==="dark"?"light":"dark"
+})){
 applyUI();
 }
 }
@@ -729,32 +822,39 @@ const targets=targetLanguages();
 
 targets.forEach(code=>{
 const l=language(code);
+
 const b=btn(
 l[4]+" "+l[3]+" ×",
 ()=>removeLanguage(code),
 "chip active"
 );
+
 b.setAttribute("aria-label",languageName(code));
 b.disabled=busy;
 root.append(b);
 });
 
 if(!targets.length){
-root.append(node("small","muted",t("noTargets")));
+root.append(node(
+"small","muted",t("noTargets")
+));
 }
 
 $("addLanguageBtn").textContent=
 $("languagePicker").classList.contains("hidden")?
 t("addLanguage"):t("close");
+
 $("addLanguageBtn").disabled=busy;
 }
 
 function renderSource(){
 const el=$("source");
 el.replaceChildren();
+
 sortedLanguages().forEach(l=>{
 el.append(option(l[0],languageLabel(l[0])));
 });
+
 el.value=state.source;
 el.disabled=busy;
 }
@@ -762,22 +862,33 @@ el.disabled=busy;
 function renderTone(){
 const el=$("tone");
 el.replaceChildren();
+
 Object.entries(TONES).forEach(([key,labels])=>{
-el.append(option(key,labels[state.ui==="ja"?0:1]));
+el.append(option(
+key,
+labels[state.ui==="ja"?0:1]
+));
 });
+
 el.value=state.tone;
 el.disabled=busy;
 }
 
 function changeTone(){
 if(busy)return;
+
 const tone=$("tone").value;
+
 if(!Object.hasOwn(TONES,tone))return;
-if(!changeState({...state,tone}))renderTone();
+
+if(!changeState({...state,tone})){
+renderTone();
+}
 }
 
 function changeSource(){
 const source=$("source").value;
+
 if(busy||!validLanguage(source))return;
 if(source===state.source)return;
 
@@ -791,7 +902,8 @@ let targets=targetLanguages();
 
 if(targets.includes(source)){
 targets=targets.map(code=>
-code===source?previousSource:code);
+code===source?previousSource:code
+);
 }else if(!targets.length){
 targets=[previousSource];
 }
@@ -812,13 +924,17 @@ renderSource();
 
 function toggleLanguages(){
 if(busy)return;
+
 $("languagePicker").classList.toggle("hidden");
 renderSelected();
 renderLanguages();
 }
 
 function renderLanguages(){
-const q=normalizeSearch($("languageSearch").value);
+const q=normalizeSearch(
+$("languageSearch").value
+);
+
 const root=$("languageList");
 root.replaceChildren();
 
@@ -831,24 +947,32 @@ l.join(" ")+" "+JAPANESE_READINGS[l[0]]
 
 matches.forEach(l=>{
 const active=state.selected.includes(l[0]);
+
 const b=btn(
 languageLabel(l[0])+
 " ("+l[3]+") "+(active?"✓":"+"),
 ()=>toggleLanguage(l[0]),
 "language-item"
 );
+
 b.classList.toggle("active",active);
 b.disabled=busy;
 root.append(b);
 });
 
 if(!matches.length){
-root.append(node("div","empty",t("noLanguages")));
+root.append(node(
+"div","empty",t("noLanguages")
+));
 }
 }
 
 function toggleLanguage(code){
-if(busy||code===state.source||!validLanguage(code))return;
+if(
+busy||
+code===state.source||
+!validLanguage(code)
+)return;
 
 if(state.selected.includes(code)){
 removeLanguage(code);
@@ -864,10 +988,13 @@ if(changeState({
 ...state,
 selected:[...state.selected,code]
 })){
-if(draft&&!Object.hasOwn(draft.translations,code)){
+if(draft&&!Object.hasOwn(
+draft.translations,code
+)){
 draft.translations[code]="";
 renderResults();
 }
+
 renderSelected();
 renderLanguages();
 setStatus();
@@ -883,8 +1010,10 @@ selected:state.selected.filter(x=>x!==code)
 })){
 if(draft){
 delete draft.translations[code];
+delete draft.nuances[code];
 renderResults();
 }
+
 renderSelected();
 renderLanguages();
 setStatus();
@@ -892,17 +1021,34 @@ setStatus();
 }
 
 function renderCategories(){
-const current=draft?.category||$("category").value||"daily";
-const currentFilter=$("categoryFilter").value||"all";
+const current=
+draft?.category||
+$("category").value||
+"daily";
+
+const currentFilter=
+$("categoryFilter").value||"all";
+
 $("category").replaceChildren();
-$("categoryFilter").replaceChildren(option("all",t("allCategories")));
+
+$("categoryFilter").replaceChildren(
+option("all",t("allCategories"))
+);
 
 Object.keys(CATEGORIES).forEach(k=>{
-$("category").append(option(k,categoryName(k)));
-$("categoryFilter").append(option(k,categoryName(k)));
+$("category").append(
+option(k,categoryName(k))
+);
+
+$("categoryFilter").append(
+option(k,categoryName(k))
+);
 });
 
-$("category").value=Object.hasOwn(CATEGORIES,current)?current:"daily";
+$("category").value=
+Object.hasOwn(CATEGORIES,current)?
+current:"daily";
+
 $("categoryFilter").value=currentFilter;
 }
 
@@ -919,9 +1065,15 @@ return new TextEncoder().encode(s).length;
 }
 
 function updateBytes(){
-const n=byteLength($("phraseInput").value.trim());
+const n=byteLength(
+$("phraseInput").value.trim()
+);
+
 $("byteCount").textContent=n+" / 500 bytes";
-$("byteCount").classList.toggle("error",n>500);
+
+$("byteCount").classList.toggle(
+"error",n>500
+);
 }
 
 function inputChanged(){
@@ -929,11 +1081,15 @@ updateBytes();
 
 if(draft){
 const text=$("phraseInput").value;
+
 if(text.trim()!==draft.text.trim()){
 Object.keys(draft.translations).forEach(k=>{
 draft.translations[k]="";
 });
+
+draft.nuances={};
 }
+
 draft.text=text;
 renderResults();
 }
@@ -967,6 +1123,7 @@ return {text,targets};
 function prepareDraft(text,targets,preserve=false){
 const previous=preserve?draft:null;
 const translations={};
+const nuances={};
 
 const sameSource=previous&&
 previous.text.trim()===text.trim()&&
@@ -975,12 +1132,20 @@ previous.source===state.source;
 targets.forEach(code=>{
 translations[code]=sameSource?
 previous.translations[code]||"":"";
+
+if(
+sameSource&&
+previous.nuances?.[code]
+){
+nuances[code]=previous.nuances[code];
+}
 });
 
 draft={
 text,
 source:state.source,
 translations,
+nuances,
 category:previous?.category||"daily",
 note:previous?.note||"",
 favorite:previous?.favorite||false
@@ -1008,17 +1173,23 @@ renderHistory();
 }
 
 function sleep(ms){
-return new Promise(resolve=>setTimeout(resolve,ms));
+return new Promise(
+resolve=>setTimeout(resolve,ms)
+);
 }
 
 async function waitForTurnstile(){
 for(let i=0;i<100;i++){
-if(window.turnstile&&
-typeof window.turnstile.render==="function"){
+if(
+window.turnstile&&
+typeof window.turnstile.render==="function"
+){
 return window.turnstile;
 }
+
 await sleep(100);
 }
+
 throw new Error("verificationFailed");
 }
 
@@ -1028,12 +1199,14 @@ try{
 window.turnstile.remove(widgetId);
 }catch(e){}
 }
+
 widgetId=null;
 $("securityWidget").replaceChildren();
 }
 
 async function getSecurityToken(){
 const ts=await waitForTurnstile();
+
 removeWidget();
 
 return new Promise((resolve,reject)=>{
@@ -1041,6 +1214,7 @@ let settled=false;
 
 const finish=(token,error)=>{
 if(settled)return;
+
 settled=true;
 clearTimeout(timer);
 
@@ -1080,12 +1254,17 @@ async function requestTranslations(
 text,source,targets,tone,token
 ){
 const controller=new AbortController();
-const timeout=setTimeout(()=>controller.abort(),90000);
+
+const timeout=setTimeout(
+()=>controller.abort(),90000
+);
 
 try{
 const response=await fetch(AI_URL,{
 method:"POST",
-headers:{"Content-Type":"application/json"},
+headers:{
+"Content-Type":"application/json"
+},
 credentials:"omit",
 cache:"no-store",
 signal:controller.signal,
@@ -1111,7 +1290,10 @@ if(response.status===403){
 throw new Error("verificationFailed");
 }
 
-if(response.status===503&&data.error==="Service not configured"){
+if(
+response.status===503&&
+data.error==="Service not configured"
+){
 throw new Error("notConfigured");
 }
 
@@ -1122,22 +1304,43 @@ throw new Error("limitReached");
 throw new Error("failed");
 }
 
-if(!data.translations||
-typeof data.translations!=="object"){
+if(
+!data.translations||
+typeof data.translations!=="object"||
+Array.isArray(data.translations)
+){
 throw new Error("failed");
 }
 
+if(
+!data.nuances||
+typeof data.nuances!=="object"||
+Array.isArray(data.nuances)
+){
+throw new Error("serverUpdating");
+}
+
 const translations={};
+const nuances={};
 
 targets.forEach(code=>{
 const value=data.translations[code];
+const nuance=data.nuances[code];
 
 if(typeof value==="string"&&value.trim()){
 translations[code]=value.trim();
+
+if(
+typeof nuance==="string"&&
+nuance.trim()
+){
+nuances[code]=nuance.trim();
+}
 }
 });
 
-return translations;
+return {translations,nuances};
+
 }finally{
 clearTimeout(timeout);
 }
@@ -1147,18 +1350,25 @@ async function translateAll(){
 if(busy)return;
 
 const input=validateInput(true);
+
 if(!input)return;
 
-prepareDraft(input.text,input.targets,true);
+prepareDraft(
+input.text,
+input.targets,
+true
+);
+
 renderResults();
 setBusy(true);
 setStatus("verifying");
 
 try{
 const token=await getSecurityToken();
+
 setStatus("translating");
 
-const translations=await requestTranslations(
+const result=await requestTranslations(
 input.text,
 draft.source,
 input.targets,
@@ -1169,8 +1379,18 @@ token
 let failures=0;
 
 input.targets.forEach(code=>{
-if(Object.hasOwn(translations,code)){
-draft.translations[code]=translations[code];
+if(Object.hasOwn(
+result.translations,code
+)){
+draft.translations[code]=
+result.translations[code];
+
+if(result.nuances[code]){
+draft.nuances[code]=result.nuances[code];
+}else{
+delete draft.nuances[code];
+}
+
 }else{
 failures++;
 }
@@ -1185,12 +1405,14 @@ failures>0
 const keys=[
 "verificationFailed",
 "notConfigured",
+"serverUpdating",
 "limitReached",
 "failed"
 ];
 
 setStatus(
-keys.includes(e.message)?e.message:"failed",
+keys.includes(e.message)?
+e.message:"failed",
 true
 );
 
@@ -1205,23 +1427,57 @@ function manualResults(){
 if(busy)return;
 
 const input=validateInput(false);
+
 if(!input)return;
 
-prepareDraft(input.text,input.targets,true);
+prepareDraft(
+input.text,
+input.targets,
+true
+);
+
 renderResults();
 setStatus("manualReady");
 }
 
 function fitResult(area){
 if(!area.isConnected)return;
+
 area.style.height="74px";
+
 area.style.height=
 Math.max(74,area.scrollHeight+2)+"px";
+}
+
+function createNuance(value,history=false){
+const box=node(
+"div",
+history?"history-nuance":"nuance"
+);
+
+const heading=node(
+"div",
+"nuance-title",
+t("nuance")
+);
+
+const text=node(
+"div",
+"nuance-text",
+value
+);
+
+text.dir="auto";
+
+box.append(heading,text);
+
+return box;
 }
 
 function renderResults(){
 const section=$("resultSection");
 const root=$("results");
+
 root.replaceChildren();
 
 if(!draft){
@@ -1246,6 +1502,7 @@ draft.text
 );
 
 originalText.id="draftSourceText";
+
 original.append(originalTop,originalText);
 root.append(original);
 
@@ -1262,18 +1519,33 @@ copyText(draft.translations[code]||""))
 );
 
 const area=node("textarea");
+
 area.value=value;
 area.placeholder=t("resultPlaceholder");
 area.setAttribute("aria-label",languageName(code));
 area.dir="auto";
 area.disabled=busy;
 
+const nuanceBox=draft.nuances[code]?
+createNuance(draft.nuances[code]):
+null;
+
 area.addEventListener("input",()=>{
 draft.translations[code]=area.value;
 fitResult(area);
+
+if(draft.nuances[code]){
+delete draft.nuances[code];
+nuanceBox?.remove();
+}
 });
 
 box.append(top,area);
+
+if(nuanceBox){
+box.append(nuanceBox);
+}
+
 root.append(box);
 
 fitResult(area);
@@ -1303,16 +1575,23 @@ if(navigator.clipboard&&window.isSecureContext){
 await navigator.clipboard.writeText(text);
 }else{
 const temp=document.createElement("textarea");
+
 temp.value=text;
 temp.style.position="fixed";
 temp.style.left="-9999px";
+
 document.body.append(temp);
 temp.select();
+
 const ok=document.execCommand("copy");
+
 temp.remove();
+
 if(!ok)throw new Error("copy");
 }
+
 toast(t("copied"));
+
 }catch(e){
 toast(t("copyFailed"));
 }
@@ -1323,12 +1602,16 @@ return [
 languageLabel(p.source)+"\n"+p.text,
 ...Object.entries(p.translations)
 .filter(([,v])=>v.trim())
-.map(([k,v])=>languageLabel(k)+"\n"+v)
+.map(([k,v])=>
+languageLabel(k)+"\n"+v
+)
 ].join("\n\n");
 }
 
 function copyAll(){
-if(draft)copyText(phraseAsText(draft));
+if(draft){
+copyText(phraseAsText(draft));
+}
 }
 
 function makeId(){
@@ -1350,8 +1633,11 @@ return;
 const translations=Object.fromEntries(
 Object.entries(draft.translations)
 .filter(([code,value])=>
-code!==draft.source&&value.trim())
-.map(([code,value])=>[code,value.trim()])
+code!==draft.source&&value.trim()
+)
+.map(([code,value])=>
+[code,value.trim()]
+)
 );
 
 if(!Object.keys(translations).length){
@@ -1359,7 +1645,15 @@ toast(t("needTranslation"));
 return;
 }
 
-const old=state.phrases.find(p=>p.id===editingId);
+const nuances=normalizeNuances(
+draft.nuances,
+translations
+);
+
+const old=state.phrases.find(
+p=>p.id===editingId
+);
+
 const now=new Date().toISOString();
 
 const phrase={
@@ -1367,21 +1661,27 @@ id:old?.id||makeId(),
 text,
 source:draft.source,
 translations,
+nuances,
 category:$("category").value,
 note:$("note").value.trim(),
-favorite:old?.favorite||draft.favorite||false,
+favorite:old?.favorite??draft.favorite??false,
 createdAt:old?.createdAt||now,
 updatedAt:now
 };
 
 const phrases=old?
-state.phrases.map(p=>p.id===old.id?phrase:p):
+state.phrases.map(p=>
+p.id===old.id?phrase:p
+):
 [phrase,...state.phrases];
 
 if(changeState({...state,phrases})){
 toast(t(old?"updated":"saved"));
+
 resetResults();
+
 $("phraseInput").value="";
+
 updateBytes();
 renderHistory();
 setStatus();
@@ -1391,9 +1691,11 @@ setStatus();
 function resetResults(){
 draft=null;
 editingId=null;
+
 $("resultSection").classList.add("hidden");
 $("note").value="";
 $("category").value="daily";
+
 setStatus();
 }
 
@@ -1404,9 +1706,11 @@ resetResults();
 
 function clearDraft(){
 if(busy)return;
+
 if(draft&&!confirm(t("discard")))return;
 
 resetResults();
+
 $("phraseInput").value="";
 updateBytes();
 }
@@ -1448,13 +1752,22 @@ $("favFilter").classList.toggle(
 filter==="favorite"
 );
 
-const q=normalizeSearch($("phraseSearch").value);
-const category=$("categoryFilter").value||"all";
+const q=normalizeSearch(
+$("phraseSearch").value
+);
+
+const category=
+$("categoryFilter").value||"all";
 
 const phrases=[...state.phrases]
 .filter(p=>{
-if(filter==="favorite"&&!p.favorite)return false;
-if(category!=="all"&&p.category!==category)return false;
+if(filter==="favorite"&&!p.favorite){
+return false;
+}
+
+if(category!=="all"&&p.category!==category){
+return false;
+}
 
 const terms=[
 p.text,
@@ -1464,11 +1777,14 @@ language(p.source)?.join(" ")||"",
 ...Object.entries(p.translations).flatMap(
 ([k,v])=>[
 language(k)?.join(" ")||"",
-v
+v,
+p.nuances?.[k]||""
 ])
 ];
 
-return normalizeSearch(terms.join(" ")).includes(q);
+return normalizeSearch(
+terms.join(" ")
+).includes(q);
 })
 .sort((a,b)=>
 Date.parse(b.createdAt)-Date.parse(a.createdAt)
@@ -1477,9 +1793,12 @@ Date.parse(b.createdAt)-Date.parse(a.createdAt)
 const root=$("history");
 root.replaceChildren();
 
-root.append(node("p","muted",
+root.append(node(
+"p",
+"muted",
 phrases.length.toLocaleString(state.ui)+" "+
-t(phrases.length===1?"singular":"plural")));
+t(phrases.length===1?"singular":"plural")
+));
 
 if(!phrases.length){
 root.append(node(
@@ -1487,6 +1806,7 @@ root.append(node(
 "empty",
 t(state.phrases.length?"noMatches":"empty")
 ));
+
 return;
 }
 
@@ -1508,6 +1828,7 @@ p.favorite?"★":"☆",
 
 favorite.disabled=busy;
 favorite.setAttribute("aria-label",t("favorites"));
+
 top.append(meta,favorite);
 
 item.append(
@@ -1526,10 +1847,23 @@ document.createTextNode(value)
 );
 
 item.append(line);
+
+if(p.nuances?.[code]){
+item.append(
+createNuance(p.nuances[code],true)
+);
+}
 });
 
 if(p.note){
-item.append(node("p","muted",p.note));
+const noteBox=node("div","history-nuance");
+
+noteBox.append(
+node("div","nuance-title",t("note")),
+node("div","nuance-text",p.note)
+);
+
+item.append(noteBox);
 }
 
 const actions=node("div","row wrap");
@@ -1549,7 +1883,10 @@ editButton.disabled=busy;
 deleteButton.disabled=busy;
 
 actions.append(
-btn(t("copyAll"),()=>copyText(phraseAsText(p))),
+btn(
+t("copyAll"),
+()=>copyText(phraseAsText(p))
+),
 editButton,
 deleteButton
 );
@@ -1563,17 +1900,21 @@ function toggleFavorite(id){
 if(busy)return;
 
 const p=state.phrases.find(x=>x.id===id);
+
 if(!p)return;
 
-const phrases=state.phrases.map(x=>x.id===id?
+const phrases=state.phrases.map(x=>
+x.id===id?
 {
 ...x,
 favorite:!x.favorite,
 updatedAt:new Date().toISOString()
-}:x);
+}:x
+);
 
 if(changeState({...state,phrases})){
 renderHistory();
+
 toast(t(p.favorite?
 "favoriteRemoved":"favoriteAdded"));
 }
@@ -1583,6 +1924,7 @@ function editPhrase(id){
 if(busy)return;
 
 const p=state.phrases.find(x=>x.id===id);
+
 if(!p)return;
 
 if(draft&&!confirm(t("discard")))return;
@@ -1606,6 +1948,7 @@ draft={
 text:p.text,
 source:p.source,
 translations:{...p.translations},
+nuances:{...(p.nuances||{})},
 category:p.category,
 note:p.note,
 favorite:p.favorite
@@ -1629,7 +1972,10 @@ if(changeState({
 ...state,
 phrases:state.phrases.filter(p=>p.id!==id)
 })){
-if(editingId===id)resetResults();
+if(editingId===id){
+resetResults();
+}
+
 renderHistory();
 toast(t("deleted"));
 }
@@ -1673,15 +2019,21 @@ a.href=url;
 a.download=backupName();
 
 document.body.append(a);
+
 a.click();
 a.remove();
 
-setTimeout(()=>URL.revokeObjectURL(url),2000);
+setTimeout(
+()=>URL.revokeObjectURL(url),
+2000
+);
+
 toast(t("backupDone"));
 }
 
 async function restoreBackup(event){
 const file=event.target.files?.[0];
+
 event.target.value="";
 
 if(!file||busy)return;
@@ -1720,6 +2072,8 @@ x.text===p.text&&
 x.source===p.source&&
 JSON.stringify(x.translations)===
 JSON.stringify(p.translations)&&
+JSON.stringify(x.nuances||{})===
+JSON.stringify(p.nuances||{})&&
 x.category===p.category&&
 x.note===p.note&&
 x.favorite===p.favorite
