@@ -142,7 +142,7 @@ box-shadow:0 4px 20px #0003;
 </div>
 <h1>PHRASE OS</h1>
 <div class="subtitle" data-i="subtitle"></div>
-<div class="version">v1.1.0</div>
+<div class="version">v1.1.1</div>
 </header>
 
 <section class="card">
@@ -230,7 +230,7 @@ box-shadow:0 4px 20px #0003;
 </section>
 
 <footer>
-PHRASE OS v1.1.0<br>
+PHRASE OS v1.1.1<br>
 100 Days of Building — DAY 9<br>
 Build. Learn. Repeat.<br>
 AI: Google Gemma 4 / Cloudflare Workers AI<br>
@@ -243,7 +243,7 @@ AI: Google Gemma 4 / Cloudflare Workers AI<br>
 "use strict";
 
 const KEY="phrase-os-v1";
-const VERSION="1.1.0";
+const VERSION="1.1.1";
 const AI_URL="https://phrase-os-ai.mmsally331-6e8.workers.dev/translate";
 const SITE_KEY="0x4AAAAAAGl6Z3AwJy_iv6Ed";
 
@@ -278,6 +278,37 @@ const LANGUAGES=[
 ["pl","ポーランド語","Polish","PL","🇵🇱","poorando ぽーらんど polski"]
 ];
 
+const JAPANESE_READINGS={
+ja:"にほんご",
+en:"えいご",
+fr:"ふらんすご",
+es:"すぺいんご",
+de:"どいつご",
+it:"いたりあご",
+pt:"ぽるとがるご",
+"zh-CN":"ちゅうごくごかんたいじ",
+"zh-TW":"ちゅうごくごはんたいじ",
+ko:"かんこくご",
+id:"いんどねしあご",
+tl:"たがろぐご",
+my:"みゃんまーご",
+hi:"ひんでぃーご",
+ur:"うるどぅーご",
+ar:"あらびあご",
+vi:"べとなむご",
+th:"たいご",
+ru:"ろしあご",
+no:"のるうぇーご",
+sv:"すうぇーでんご",
+nl:"おらんだご",
+tr:"とるこご",
+ms:"まれーご",
+bn:"べんがるご",
+ne:"ねぱーるご",
+uk:"うくらいなご",
+pl:"ぽーらんどご"
+};
+
 const CATEGORIES={
 daily:["日常会話","Daily conversation"],
 greeting:["あいさつ","Greetings"],
@@ -299,7 +330,7 @@ formal:["フォーマル","Formal"]
 const TEXT={
 ja:{
 subtitle:"多言語フレーズ学習・翻訳管理",
-languages:"選択言語",
+languages:"翻訳先言語",
 addLanguage:"+ 言語",
 close:"閉じる",
 languageSearch:"言語名・かな・英語で検索",
@@ -335,11 +366,12 @@ backupNotice:"データは端末内に保存されます。定期的にバック
 empty:"保存されたフレーズはありません",
 noMatches:"該当するフレーズがありません",
 noLanguages:"該当する言語がありません",
+noTargets:"翻訳先の言語を追加してください",
 enterPhrase:"文章を入力してください",
 tooLong:"入力はUTF-8で500バイト以内にしてください",
-selectTargets:"入力言語以外の言語を選択してください",
+selectTargets:"翻訳先の言語を1つ以上選択してください",
 minimumLanguage:"最低1言語は選択してください",
-maximumLanguage:"選択できる言語は最大8種類です",
+maximumLanguage:"翻訳先は最大7言語です",
 verifying:"セキュリティ確認中",
 verificationFailed:"セキュリティ確認に失敗しました。もう一度お試しください。",
 translating:"AI翻訳中",
@@ -374,7 +406,7 @@ plural:"件"
 },
 en:{
 subtitle:"Multilingual phrase learning and translation",
-languages:"Selected languages",
+languages:"Target languages",
 addLanguage:"+ Language",
 close:"Close",
 languageSearch:"Search languages by name",
@@ -410,11 +442,12 @@ backupNotice:"Data is stored locally on this device. Back up regularly. Restorin
 empty:"No saved phrases yet",
 noMatches:"No matching phrases",
 noLanguages:"No matching languages",
+noTargets:"Add a target language",
 enterPhrase:"Enter a phrase first",
 tooLong:"Please use no more than 500 UTF-8 bytes",
-selectTargets:"Select a language other than the source language",
+selectTargets:"Select at least one target language",
 minimumLanguage:"Select at least one language",
-maximumLanguage:"Select up to eight languages",
+maximumLanguage:"Select up to seven target languages",
 verifying:"Verifying security",
 verificationFailed:"Security verification failed. Please try again.",
 translating:"AI translation in progress",
@@ -572,6 +605,24 @@ const l=language(code);
 return l?l[4]+" "+languageName(code):code;
 }
 
+function targetLanguages(){
+return state.selected.filter(code=>code!==state.source);
+}
+
+function sortedLanguages(){
+const locale=state.ui==="ja"?"ja-JP":"en-US";
+const collator=new Intl.Collator(locale,{
+sensitivity:"base"
+});
+return [...LANGUAGES].sort((a,b)=>{
+const first=state.ui==="ja"?
+JAPANESE_READINGS[a[0]]:a[2];
+const second=state.ui==="ja"?
+JAPANESE_READINGS[b[0]]:b[2];
+return collator.compare(first,second);
+});
+}
+
 function categoryName(code){
 const c=CATEGORIES[code]||CATEGORIES.other;
 return c[state.ui==="ja"?0:1];
@@ -673,15 +724,25 @@ applyUI();
 function renderSelected(){
 const root=$("selectedLanguages");
 root.replaceChildren();
-state.selected.forEach(code=>{
+
+const targets=targetLanguages();
+
+targets.forEach(code=>{
 const l=language(code);
-const b=btn(l[4]+" "+l[3]+
-(code===state.source?"":" ×"),
-()=>removeLanguage(code),"chip active");
+const b=btn(
+l[4]+" "+l[3]+" ×",
+()=>removeLanguage(code),
+"chip active"
+);
 b.setAttribute("aria-label",languageName(code));
-b.disabled=busy||code===state.source;
+b.disabled=busy;
 root.append(b);
 });
+
+if(!targets.length){
+root.append(node("small","muted",t("noTargets")));
+}
+
 $("addLanguageBtn").textContent=
 $("languagePicker").classList.contains("hidden")?
 t("addLanguage"):t("close");
@@ -691,7 +752,9 @@ $("addLanguageBtn").disabled=busy;
 function renderSource(){
 const el=$("source");
 el.replaceChildren();
-LANGUAGES.forEach(l=>el.append(option(l[0],languageLabel(l[0]))));
+sortedLanguages().forEach(l=>{
+el.append(option(l[0],languageLabel(l[0])));
+});
 el.value=state.source;
 el.disabled=busy;
 }
@@ -715,16 +778,30 @@ if(!changeState({...state,tone}))renderTone();
 
 function changeSource(){
 const source=$("source").value;
-if(busy)return;
+if(busy||!validLanguage(source))return;
+if(source===state.source)return;
+
 if(draft&&!confirm(t("discard"))){
 $("source").value=state.source;
 return;
 }
-let selected=[...state.selected];
-if(!selected.includes(source)){
-selected.unshift(source);
-selected=selected.slice(0,8);
+
+const previousSource=state.source;
+let targets=targetLanguages();
+
+if(targets.includes(source)){
+targets=targets.map(code=>
+code===source?previousSource:code);
+}else if(!targets.length){
+targets=[previousSource];
 }
+
+targets=[...new Set(
+targets.filter(code=>code!==source)
+)].slice(0,7);
+
+const selected=[source,...targets];
+
 if(changeState({...state,source,selected})){
 resetResults();
 applyUI();
@@ -744,53 +821,73 @@ function renderLanguages(){
 const q=normalizeSearch($("languageSearch").value);
 const root=$("languageList");
 root.replaceChildren();
-const matches=LANGUAGES.filter(l=>
-normalizeSearch(l.join(" ")).includes(q));
+
+const matches=sortedLanguages().filter(l=>
+l[0]!==state.source&&
+normalizeSearch(
+l.join(" ")+" "+JAPANESE_READINGS[l[0]]
+).includes(q)
+);
+
 matches.forEach(l=>{
 const active=state.selected.includes(l[0]);
-const b=btn(languageLabel(l[0])+
+const b=btn(
+languageLabel(l[0])+
 " ("+l[3]+") "+(active?"✓":"+"),
-()=>toggleLanguage(l[0]),"language-item");
+()=>toggleLanguage(l[0]),
+"language-item"
+);
 b.classList.toggle("active",active);
-b.disabled=busy||l[0]===state.source;
+b.disabled=busy;
 root.append(b);
 });
-if(!matches.length)root.append(node("div","empty",t("noLanguages")));
+
+if(!matches.length){
+root.append(node("div","empty",t("noLanguages")));
+}
 }
 
 function toggleLanguage(code){
-if(busy)return;
+if(busy||code===state.source||!validLanguage(code))return;
+
 if(state.selected.includes(code)){
 removeLanguage(code);
 return;
 }
-if(state.selected.length>=8){
+
+if(targetLanguages().length>=7){
 toast(t("maximumLanguage"));
 return;
 }
-if(changeState({...state,selected:[...state.selected,code]})){
+
+if(changeState({
+...state,
+selected:[...state.selected,code]
+})){
 if(draft&&!Object.hasOwn(draft.translations,code)){
 draft.translations[code]="";
 renderResults();
 }
 renderSelected();
 renderLanguages();
+setStatus();
 }
 }
 
 function removeLanguage(code){
 if(busy||code===state.source)return;
-if(state.selected.length<=1){
-toast(t("minimumLanguage"));
-return;
-}
-if(changeState({...state,selected:state.selected.filter(x=>x!==code)})){
+
+if(changeState({
+...state,
+selected:state.selected.filter(x=>x!==code)
+})){
 if(draft){
 delete draft.translations[code];
 renderResults();
 }
 renderSelected();
 renderLanguages();
+setStatus();
 }
 }
 
@@ -799,10 +896,12 @@ const current=draft?.category||$("category").value||"daily";
 const currentFilter=$("categoryFilter").value||"all";
 $("category").replaceChildren();
 $("categoryFilter").replaceChildren(option("all",t("allCategories")));
+
 Object.keys(CATEGORIES).forEach(k=>{
 $("category").append(option(k,categoryName(k)));
 $("categoryFilter").append(option(k,categoryName(k)));
 });
+
 $("category").value=Object.hasOwn(CATEGORIES,current)?current:"daily";
 $("categoryFilter").value=currentFilter;
 }
@@ -827,6 +926,7 @@ $("byteCount").classList.toggle("error",n>500);
 
 function inputChanged(){
 updateBytes();
+
 if(draft){
 const text=$("phraseInput").value;
 if(text.trim()!==draft.text.trim()){
@@ -837,37 +937,46 @@ draft.translations[k]="";
 draft.text=text;
 renderResults();
 }
+
 setStatus();
 }
 
 function validateInput(checkLength){
 const text=$("phraseInput").value.trim();
+
 if(!text){
 setStatus("enterPhrase",true);
 return null;
 }
+
 if(checkLength&&byteLength(text)>500){
 setStatus("tooLong",true);
 return null;
 }
-const targets=state.selected.filter(c=>c!==state.source);
+
+const targets=targetLanguages();
+
 if(!targets.length){
 setStatus("selectTargets",true);
 return null;
 }
+
 return {text,targets};
 }
 
 function prepareDraft(text,targets,preserve=false){
 const previous=preserve?draft:null;
 const translations={};
+
 const sameSource=previous&&
 previous.text.trim()===text.trim()&&
 previous.source===state.source;
+
 targets.forEach(code=>{
 translations[code]=sameSource?
 previous.translations[code]||"":"";
 });
+
 draft={
 text,
 source:state.source,
@@ -934,6 +1043,7 @@ const finish=(token,error)=>{
 if(settled)return;
 settled=true;
 clearTimeout(timer);
+
 if(error){
 reject(new Error("verificationFailed"));
 }else{
@@ -966,7 +1076,9 @@ finish(null,true);
 });
 }
 
-async function requestTranslations(text,source,targets,tone,token){
+async function requestTranslations(
+text,source,targets,tone,token
+){
 const controller=new AbortController();
 const timeout=setTimeout(()=>controller.abort(),90000);
 
@@ -987,6 +1099,7 @@ token
 });
 
 let data;
+
 try{
 data=await response.json();
 }catch(e){
@@ -997,12 +1110,15 @@ if(!response.ok||data.success!==true){
 if(response.status===403){
 throw new Error("verificationFailed");
 }
+
 if(response.status===503&&data.error==="Service not configured"){
 throw new Error("notConfigured");
 }
+
 if(response.status===429){
 throw new Error("limitReached");
 }
+
 throw new Error("failed");
 }
 
@@ -1015,6 +1131,7 @@ const translations={};
 
 targets.forEach(code=>{
 const value=data.translations[code];
+
 if(typeof value==="string"&&value.trim()){
 translations[code]=value.trim();
 }
@@ -1028,6 +1145,7 @@ clearTimeout(timeout);
 
 async function translateAll(){
 if(busy)return;
+
 const input=validateInput(true);
 if(!input)return;
 
@@ -1058,7 +1176,10 @@ failures++;
 }
 });
 
-setStatus(failures?"partial":"translated",failures>0);
+setStatus(
+failures?"partial":"translated",
+failures>0
+);
 
 }catch(e){
 const keys=[
@@ -1067,7 +1188,12 @@ const keys=[
 "limitReached",
 "failed"
 ];
-setStatus(keys.includes(e.message)?e.message:"failed",true);
+
+setStatus(
+keys.includes(e.message)?e.message:"failed",
+true
+);
+
 }finally{
 removeWidget();
 setBusy(false);
@@ -1077,11 +1203,20 @@ renderResults();
 
 function manualResults(){
 if(busy)return;
+
 const input=validateInput(false);
 if(!input)return;
+
 prepareDraft(input.text,input.targets,true);
 renderResults();
 setStatus("manualReady");
+}
+
+function fitResult(area){
+if(!area.isConnected)return;
+area.style.height="74px";
+area.style.height=
+Math.max(74,area.scrollHeight+2)+"px";
 }
 
 function renderResults(){
@@ -1104,18 +1239,26 @@ node("h3","",languageLabel(draft.source)),
 btn(t("copy"),()=>copyText(draft.text))
 );
 
-const originalText=node("div","result-source",draft.text);
+const originalText=node(
+"div",
+"result-source",
+draft.text
+);
+
 originalText.id="draftSourceText";
 original.append(originalTop,originalText);
 root.append(original);
 
-Object.entries(draft.translations).forEach(([code,value])=>{
+Object.entries(draft.translations).forEach(
+([code,value])=>{
+
 const box=node("div","result");
 const top=node("div","row between");
 
 top.append(
 node("h3","",languageLabel(code)),
-btn(t("copy"),()=>copyText(draft.translations[code]||""))
+btn(t("copy"),()=>
+copyText(draft.translations[code]||""))
 );
 
 const area=node("textarea");
@@ -1127,23 +1270,34 @@ area.disabled=busy;
 
 area.addEventListener("input",()=>{
 draft.translations[code]=area.value;
+fitResult(area);
 });
 
 box.append(top,area);
 root.append(box);
+
+fitResult(area);
 });
 
 $("category").value=draft.category;
 $("note").value=draft.note;
-$("saveBtn").textContent=t(editingId?"updatePhrase":"savePhrase");
+
+$("saveBtn").textContent=
+t(editingId?"updatePhrase":"savePhrase");
 
 document.querySelectorAll(
 "#resultSection button,#resultSection textarea,#resultSection select"
 ).forEach(el=>el.disabled=busy);
 }
 
+window.addEventListener("resize",()=>{
+$("results").querySelectorAll("textarea")
+.forEach(fitResult);
+});
+
 async function copyText(text){
 if(!text)return;
+
 try{
 if(navigator.clipboard&&window.isSecureContext){
 await navigator.clipboard.writeText(text);
@@ -1179,11 +1333,13 @@ if(draft)copyText(phraseAsText(draft));
 
 function makeId(){
 return globalThis.crypto?.randomUUID?.()||
-Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);
+Date.now().toString(36)+"-"+
+Math.random().toString(36).slice(2);
 }
 
 function savePhrase(){
 if(busy||!draft)return;
+
 const text=$("phraseInput").value.trim();
 
 if(!text){
@@ -1249,6 +1405,7 @@ resetResults();
 function clearDraft(){
 if(busy)return;
 if(draft&&!confirm(t("discard")))return;
+
 resetResults();
 $("phraseInput").value="";
 updateBytes();
@@ -1261,10 +1418,15 @@ renderHistory();
 
 function formatDate(value){
 const date=new Date(value);
+
 return Number.isFinite(date.getTime())?
 new Intl.DateTimeFormat(
 state.ui==="ja"?"ja-JP":"en-US",
-{year:"numeric",month:"short",day:"numeric"}
+{
+year:"numeric",
+month:"short",
+day:"numeric"
+}
 ).format(date):"";
 }
 
@@ -1273,10 +1435,18 @@ $("totalCount").textContent=
 state.phrases.length.toLocaleString(state.ui);
 
 $("favoriteCount").textContent=
-state.phrases.filter(p=>p.favorite).length.toLocaleString(state.ui);
+state.phrases.filter(p=>p.favorite)
+.length.toLocaleString(state.ui);
 
-$("allFilter").classList.toggle("active",filter==="all");
-$("favFilter").classList.toggle("active",filter==="favorite");
+$("allFilter").classList.toggle(
+"active",
+filter==="all"
+);
+
+$("favFilter").classList.toggle(
+"active",
+filter==="favorite"
+);
 
 const q=normalizeSearch($("phraseSearch").value);
 const category=$("categoryFilter").value||"all";
@@ -1287,15 +1457,22 @@ if(filter==="favorite"&&!p.favorite)return false;
 if(category!=="all"&&p.category!==category)return false;
 
 const terms=[
-p.text,p.note,categoryName(p.category),
+p.text,
+p.note,
+categoryName(p.category),
 language(p.source)?.join(" ")||"",
-...Object.entries(p.translations).flatMap(([k,v])=>
-[language(k)?.join(" ")||"",v])
+...Object.entries(p.translations).flatMap(
+([k,v])=>[
+language(k)?.join(" ")||"",
+v
+])
 ];
 
 return normalizeSearch(terms.join(" ")).includes(q);
 })
-.sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt));
+.sort((a,b)=>
+Date.parse(b.createdAt)-Date.parse(a.createdAt)
+);
 
 const root=$("history");
 root.replaceChildren();
@@ -1305,8 +1482,11 @@ phrases.length.toLocaleString(state.ui)+" "+
 t(phrases.length===1?"singular":"plural")));
 
 if(!phrases.length){
-root.append(node("div","empty",
-t(state.phrases.length?"noMatches":"empty")));
+root.append(node(
+"div",
+"empty",
+t(state.phrases.length?"noMatches":"empty")
+));
 return;
 }
 
@@ -1336,20 +1516,34 @@ node("small","",languageLabel(p.source)),
 node("div","history-text",p.text)
 );
 
-Object.entries(p.translations).forEach(([code,value])=>{
+Object.entries(p.translations).forEach(
+([code,value])=>{
 const line=node("div","translation");
+
 line.append(
 node("b","",languageLabel(code)),
 document.createTextNode(value)
 );
+
 item.append(line);
 });
 
-if(p.note)item.append(node("p","muted",p.note));
+if(p.note){
+item.append(node("p","muted",p.note));
+}
 
 const actions=node("div","row wrap");
-const editButton=btn(t("edit"),()=>editPhrase(p.id));
-const deleteButton=btn(t("delete"),()=>deletePhrase(p.id),"small danger");
+
+const editButton=btn(
+t("edit"),
+()=>editPhrase(p.id)
+);
+
+const deleteButton=btn(
+t("delete"),
+()=>deletePhrase(p.id),
+"small danger"
+);
 
 editButton.disabled=busy;
 deleteButton.disabled=busy;
@@ -1367,6 +1561,7 @@ root.append(item);
 
 function toggleFavorite(id){
 if(busy)return;
+
 const p=state.phrases.find(x=>x.id===id);
 if(!p)return;
 
@@ -1379,21 +1574,31 @@ updatedAt:new Date().toISOString()
 
 if(changeState({...state,phrases})){
 renderHistory();
-toast(t(p.favorite?"favoriteRemoved":"favoriteAdded"));
+toast(t(p.favorite?
+"favoriteRemoved":"favoriteAdded"));
 }
 }
 
 function editPhrase(id){
 if(busy)return;
+
 const p=state.phrases.find(x=>x.id===id);
 if(!p)return;
+
 if(draft&&!confirm(t("discard")))return;
 
 const selected=[
-...new Set([p.source,...Object.keys(p.translations)])
+...new Set([
+p.source,
+...Object.keys(p.translations)
+])
 ].slice(0,8);
 
-if(!changeState({...state,selected,source:p.source}))return;
+if(!changeState({
+...state,
+selected,
+source:p.source
+}))return;
 
 editingId=id;
 
@@ -1407,8 +1612,10 @@ favorite:p.favorite
 };
 
 $("phraseInput").value=p.text;
+
 applyUI();
 setStatus();
+
 $("resultSection").scrollIntoView({
 behavior:"smooth",
 block:"start"
@@ -1446,6 +1653,7 @@ if(loadError){
 toast(t("storageError"));
 return;
 }
+
 const payload={
 app:"PHRASE OS",
 version:VERSION,
@@ -1460,11 +1668,14 @@ const blob=new Blob(
 
 const url=URL.createObjectURL(blob);
 const a=document.createElement("a");
+
 a.href=url;
 a.download=backupName();
+
 document.body.append(a);
 a.click();
 a.remove();
+
 setTimeout(()=>URL.revokeObjectURL(url),2000);
 toast(t("backupDone"));
 }
@@ -1472,37 +1683,47 @@ toast(t("backupDone"));
 async function restoreBackup(event){
 const file=event.target.files?.[0];
 event.target.value="";
+
 if(!file||busy)return;
 
 try{
 const raw=JSON.parse(await file.text());
 
-if(raw.app!=="PHRASE OS"||
+if(
+raw.app!=="PHRASE OS"||
 !raw.data||
 !Array.isArray(raw.data.phrases)||
-!raw.data.phrases.every(validPhrase)){
+!raw.data.phrases.every(validPhrase)
+){
 throw new Error("invalid");
 }
 
 if(!confirm(t("restoreConfirm")))return;
 
 const imported=normalize(raw.data);
-const merged=new Map(state.phrases.map(p=>[p.id,p]));
+
+const merged=new Map(
+state.phrases.map(p=>[p.id,p])
+);
 
 imported.phrases.forEach(p=>{
 const old=merged.get(p.id);
 
 if(!old){
 merged.set(p.id,p);
-}else if(JSON.stringify(old)!==JSON.stringify(p)){
+}else if(
+JSON.stringify(old)!==JSON.stringify(p)
+){
 
 const duplicate=[...merged.values()].some(x=>
 x.text===p.text&&
 x.source===p.source&&
-JSON.stringify(x.translations)===JSON.stringify(p.translations)&&
+JSON.stringify(x.translations)===
+JSON.stringify(p.translations)&&
 x.category===p.category&&
 x.note===p.note&&
-x.favorite===p.favorite);
+x.favorite===p.favorite
+);
 
 if(!duplicate){
 const id=makeId();
@@ -1511,7 +1732,10 @@ merged.set(id,{...p,id});
 }
 });
 
-if(changeState({...state,phrases:[...merged.values()]})){
+if(changeState({
+...state,
+phrases:[...merged.values()]
+})){
 renderHistory();
 toast(t("restored"));
 }
@@ -1523,7 +1747,9 @@ toast(t("invalidBackup"));
 
 applyUI();
 
-if(loadError)setStatus("storageError",true);
+if(loadError){
+setStatus("storageError",true);
+}
 </script>
 </body>
 </html>
