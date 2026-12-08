@@ -1,0 +1,1459 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c1421">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>PHRASE OS</title>
+<style>
+*{box-sizing:border-box}
+:root{
+color-scheme:dark;
+--bg:#0c1421;
+--card:#142031;
+--input:#0c1625;
+--text:#eef4ff;
+--muted:#a9b9cf;
+--line:#2a3b50;
+--accent:#4285f4;
+--danger:#ef7676;
+}
+:root[data-theme="light"]{
+color-scheme:light;
+--bg:#f2f5fa;
+--card:#fff;
+--input:#f5f7fb;
+--text:#172438;
+--muted:#64748b;
+--line:#d8e0eb;
+--accent:#2563eb;
+--danger:#dc2626;
+}
+body{
+margin:0;
+background:var(--bg);
+color:var(--text);
+font:16px system-ui,-apple-system,sans-serif;
+}
+main{
+max-width:650px;
+margin:auto;
+padding:24px 16px 60px;
+}
+h1{
+font-size:34px;
+letter-spacing:2px;
+margin:0;
+line-height:1.2;
+}
+h2{
+font-size:19px;
+margin:0 0 15px;
+}
+h3{
+font-size:16px;
+margin:0;
+}
+p{margin:8px 0}
+small,.muted{
+color:var(--muted);
+font-size:12px;
+}
+header{margin-bottom:20px}
+.subtitle{
+font-size:14px;
+color:var(--muted);
+margin-top:7px;
+}
+.version{
+font-size:11px;
+color:var(--muted);
+margin-top:5px;
+}
+.toolbar,.row{
+display:flex;
+gap:8px;
+align-items:center;
+}
+.toolbar{
+justify-content:flex-end;
+margin-bottom:12px;
+}
+.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.card{
+background:var(--card);
+border:1px solid var(--line);
+border-radius:16px;
+padding:16px;
+margin:12px 0;
+}
+button,input,select,textarea{
+font:inherit;
+border:1px solid var(--line);
+border-radius:10px;
+color:var(--text);
+background:var(--input);
+}
+button{
+cursor:pointer;
+padding:11px 14px;
+font-weight:600;
+-webkit-tap-highlight-color:transparent;
+}
+button:active{opacity:.75}
+button:disabled{opacity:.45;cursor:default}
+button.primary{
+background:var(--accent);
+border-color:var(--accent);
+color:#fff;
+}
+button.danger{color:var(--danger)}
+button.small{
+font-size:12px;
+padding:8px 11px;
+}
+button.active{
+background:var(--accent);
+color:white;
+border-color:var(--accent);
+}
+input,select,textarea{
+padding:12px;
+width:100%;
+min-width:0;
+}
+textarea{
+resize:vertical;
+min-height:106px;
+line-height:1.6;
+}
+input:focus,textarea:focus,select:focus{
+outline:2px solid var(--accent);
+outline-offset:1px;
+}
+label{
+display:block;
+font-size:13px;
+font-weight:600;
+color:var(--muted);
+margin:12px 0 7px;
+}
+.full{width:100%}
+.flex{flex:1;min-width:0}
+.chips{
+display:flex;
+gap:8px;
+overflow-x:auto;
+padding:3px 0 8px;
+scrollbar-width:none;
+}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+white-space:nowrap;
+font-size:14px;
+padding:9px 12px;
+border-radius:20px;
+}
+.chip span{margin-left:6px}
+.language-list{
+max-height:245px;
+overflow:auto;
+margin-top:10px;
+}
+.language-item{
+display:flex;
+width:100%;
+align-items:center;
+justify-content:space-between;
+margin-bottom:5px;
+text-align:left;
+}
+.result{
+background:var(--input);
+border:1px solid var(--line);
+padding:13px;
+border-radius:12px;
+margin:10px 0;
+}
+.result textarea{
+margin-top:10px;
+min-height:74px;
+background:var(--card);
+}
+.result-source{
+font-size:17px;
+line-height:1.6;
+white-space:pre-wrap;
+overflow-wrap:anywhere;
+margin-top:10px;
+}
+.actions{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:8px;
+margin-top:12px;
+}
+.stats{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+}
+.stat{
+padding:15px;
+background:var(--input);
+border-radius:12px;
+border:1px solid var(--line);
+}
+.stat strong{
+display:block;
+font-size:28px;
+margin-bottom:3px;
+}
+.history{
+padding:15px 0;
+border-top:1px solid var(--line);
+}
+.history:first-child{border-top:0}
+.history-text{
+font-size:18px;
+font-weight:600;
+white-space:pre-wrap;
+overflow-wrap:anywhere;
+margin:10px 0;
+}
+.translation{
+font-size:14px;
+line-height:1.6;
+margin:9px 0;
+overflow-wrap:anywhere;
+white-space:pre-wrap;
+}
+.translation b{
+display:block;
+font-size:11px;
+color:var(--muted);
+}
+.fav{color:#f5b942}
+.category{
+font-size:11px;
+color:var(--muted);
+background:var(--input);
+border:1px solid var(--line);
+padding:4px 8px;
+border-radius:8px;
+}
+.notice{
+font-size:12px;
+color:var(--muted);
+line-height:1.7;
+margin-top:10px;
+}
+.status{
+font-size:13px;
+line-height:1.5;
+margin-top:10px;
+overflow-wrap:anywhere;
+}
+.error{color:var(--danger)}
+.empty{
+text-align:center;
+color:var(--muted);
+font-size:14px;
+padding:25px 8px;
+}
+.hidden{display:none!important}
+footer{
+text-align:center;
+font-size:12px;
+color:var(--muted);
+line-height:1.8;
+padding-top:20px;
+}
+footer a{color:var(--muted)}
+#toast{
+position:fixed;
+left:50%;
+bottom:calc(24px + env(safe-area-inset-bottom));
+transform:translateX(-50%);
+max-width:90%;
+background:var(--text);
+color:var(--bg);
+padding:11px 20px;
+border-radius:30px;
+font-size:13px;
+font-weight:600;
+z-index:10;
+text-align:center;
+box-shadow:0 4px 20px #0003;
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="toolbar">
+<button id="langToggle" class="small" onclick="toggleUI()">EN</button>
+<button id="themeToggle" class="small" onclick="toggleTheme()">Light</button>
+</div>
+<h1>PHRASE OS</h1>
+<div class="subtitle" data-i="subtitle"></div>
+<div class="version">v1.0.0</div>
+</header>
+
+<section class="card">
+<div class="row between">
+<h2 data-i="languages"></h2>
+<button class="small" id="addLanguageBtn" onclick="toggleLanguages()"></button>
+</div>
+<div id="selectedLanguages" class="chips"></div>
+<div id="languagePicker" class="hidden">
+<input id="languageSearch" type="search" autocomplete="off" oninput="renderLanguages()">
+<div id="languageList" class="language-list"></div>
+</div>
+</section>
+
+<section class="card">
+<h2 data-i="translator"></h2>
+<label for="source" data-i="sourceLanguage"></label>
+<select id="source" onchange="changeSource()"></select>
+<label for="phraseInput" data-i="phrase"></label>
+<textarea id="phraseInput" oninput="inputChanged()"></textarea>
+<div class="row between">
+<small id="byteCount">0 / 500 bytes</small>
+<button class="small" onclick="clearDraft()" data-i="clear"></button>
+</div>
+<div class="notice" data-i="privacy"></div>
+<div class="actions">
+<button id="translateBtn" class="primary" onclick="translateAll()" data-i="translate"></button>
+<button onclick="manualResults()" data-i="manual"></button>
+</div>
+<div id="translationStatus" class="status" aria-live="polite"></div>
+</section>
+
+<section id="resultSection" class="card hidden">
+<div class="row between">
+<h2 data-i="results"></h2>
+<button class="small" onclick="copyAll()" data-i="copyAll"></button>
+</div>
+<div id="results"></div>
+<label for="category" data-i="category"></label>
+<select id="category"></select>
+<label for="note" data-i="note"></label>
+<textarea id="note" style="min-height:65px"></textarea>
+<div class="actions">
+<button id="saveBtn" class="primary" onclick="savePhrase()" data-i="savePhrase"></button>
+<button onclick="cancelEdit()" data-i="cancel"></button>
+</div>
+</section>
+
+<section class="card">
+<h2 data-i="overview"></h2>
+<div class="stats">
+<div class="stat">
+<strong id="totalCount">0</strong>
+<small data-i="savedPhrases"></small>
+</div>
+<div class="stat">
+<strong id="favoriteCount">0</strong>
+<small data-i="favorites"></small>
+</div>
+</div>
+</section>
+
+<section class="card">
+<h2 data-i="phrasebook"></h2>
+<input id="phraseSearch" type="search" autocomplete="off" oninput="renderHistory()">
+<div class="chips" style="margin-top:12px">
+<button id="allFilter" class="chip" onclick="setFilter('all')" data-i="all"></button>
+<button id="favFilter" class="chip" onclick="setFilter('favorite')" data-i="favorites"></button>
+</div>
+<select id="categoryFilter" onchange="renderHistory()"></select>
+<div id="history"></div>
+</section>
+
+<section class="card">
+<h2 data-i="dataManagement"></h2>
+<div class="actions">
+<button onclick="exportBackup()" data-i="backup"></button>
+<button onclick="document.getElementById('restoreFile').click()" data-i="restore"></button>
+</div>
+<input id="restoreFile" class="hidden" type="file" accept=".json,application/json" onchange="restoreBackup(event)">
+<div class="notice" data-i="backupNotice"></div>
+</section>
+
+<footer>
+PHRASE OS v1.0.0<br>
+100 Days of Building — DAY 9<br>
+Build. Learn. Repeat.<br>
+Translation: <a href="https://mymemory.translated.net/" target="_blank" rel="noopener">MyMemory</a><br>
+<a href="https://github.com/masa-builds-ai/phrase-os" target="_blank" rel="noopener">GitHub</a>
+</footer>
+</main>
+<div id="toast" class="hidden" role="status"></div>
+
+<script>
+"use strict";
+
+const KEY="phrase-os-v1";
+
+const LANGUAGES=[
+["ja","日本語","Japanese","JP","🇯🇵","nihongo にほんご 日本"],
+["en","英語","English","EN","🇬🇧","eigo えいご"],
+["fr","フランス語","French","FR","🇫🇷","furansu ふらんす français"],
+["es","スペイン語","Spanish","ES","🇪🇸","supein すぺいん español"],
+["de","ドイツ語","German","DE","🇩🇪","doitsu どいつ Deutsch"],
+["it","イタリア語","Italian","IT","🇮🇹","itaria いたりあ italiano"],
+["pt","ポルトガル語","Portuguese","PT","🇵🇹","porutogaru ぽるとがる português"],
+["zh-CN","中国語（簡体字）","Chinese (Simplified)","ZH","🇨🇳","chuugoku ちゅうごく 中文 普通话"],
+["zh-TW","中国語（繁体字）","Chinese (Traditional)","ZH-TW","🇹🇼","台湾 たいわん taiwan 中文"],
+["ko","韓国語","Korean","KO","🇰🇷","kankoku かんこく 한국어"],
+["id","インドネシア語","Indonesian","ID","🇮🇩","indoneshia いんどねしあ Bahasa Indonesia"],
+["tl","タガログ語","Tagalog","TL","🇵🇭","tagarogu たがろぐ Filipino Philippines"],
+["my","ミャンマー語","Burmese","MY","🇲🇲","myanmar みゃんまー မြန်မာ"],
+["hi","ヒンディー語","Hindi","HI","🇮🇳","hindi ひんでぃー हिन्दी インド"],
+["ur","ウルドゥー語","Urdu","UR","🇵🇰","urudu うるどぅー اردو Pakistan"],
+["ar","アラビア語","Arabic","AR","🇸🇦","arabia あらびあ العربية"],
+["vi","ベトナム語","Vietnamese","VI","🇻🇳","betonamu べとなむ Tiếng Việt"],
+["th","タイ語","Thai","TH","🇹🇭","tai たい ภาษาไทย"],
+["ru","ロシア語","Russian","RU","🇷🇺","roshia ろしあ русский"],
+["no","ノルウェー語","Norwegian","NO","🇳🇴","noruwee のるうぇー norsk"],
+["sv","スウェーデン語","Swedish","SV","🇸🇪","suweeden すうぇーでん svenska"],
+["nl","オランダ語","Dutch","NL","🇳🇱","oranda おらんだ Nederlands"],
+["tr","トルコ語","Turkish","TR","🇹🇷","toruko とるこ Türkçe"],
+["ms","マレー語","Malay","MS","🇲🇾","maree まれー Bahasa Melayu"],
+["bn","ベンガル語","Bengali","BN","🇧🇩","bengaru べんがる বাংলা"],
+["ne","ネパール語","Nepali","NE","🇳🇵","nepaaru ねぱーる नेपाली"],
+["uk","ウクライナ語","Ukrainian","UK","🇺🇦","ukuraina うくらいな українська"],
+["pl","ポーランド語","Polish","PL","🇵🇱","poorando ぽーらんど polski"]
+];
+
+const CATEGORIES={
+daily:["日常会話","Daily conversation"],
+greeting:["あいさつ","Greetings"],
+travel:["旅行","Travel"],
+work:["仕事","Work"],
+food:["食事","Food"],
+shopping:["買い物","Shopping"],
+study:["学習","Study"],
+other:["その他","Other"]
+};
+
+const TEXT={
+ja:{
+subtitle:"多言語フレーズ学習・翻訳管理",
+languages:"選択言語",
+addLanguage:"+ 言語",
+close:"閉じる",
+languageSearch:"言語名・かな・英語で検索",
+translator:"翻訳",
+sourceLanguage:"入力言語",
+phrase:"翻訳する文章",
+phrasePlaceholder:"翻訳したいフレーズを入力",
+translate:"一括翻訳",
+manual:"手動入力",
+clear:"クリア",
+privacy:"自動翻訳は外部サービスを使用します。個人情報や機密情報は入力しないでください。翻訳精度や利用制限はサービスに依存します。",
+results:"翻訳結果",
+copy:"コピー",
+copyAll:"すべてコピー",
+category:"カテゴリ",
+note:"メモ",
+notePlaceholder:"発音・使い方・ニュアンスなど",
+savePhrase:"フレーズを保存",
+updatePhrase:"変更を保存",
+cancel:"閉じる",
+overview:"学習状況",
+savedPhrases:"保存フレーズ",
+favorites:"お気に入り",
+phrasebook:"フレーズ集",
+search:"フレーズ・言語・メモを検索",
+all:"すべて",
+allCategories:"すべてのカテゴリ",
+dataManagement:"データ管理",
+backup:"バックアップ",
+restore:"復元",
+backupNotice:"データは端末内に保存されます。定期的にバックアップしてください。復元時は既存データとの統合を行います。",
+empty:"保存されたフレーズはありません",
+noMatches:"該当するフレーズがありません",
+noLanguages:"該当する言語がありません",
+enterPhrase:"文章を入力してください",
+tooLong:"入力はUTF-8で500バイト以内にしてください",
+selectTargets:"入力言語以外の言語を選択してください",
+minimumLanguage:"最低1言語は選択してください",
+maximumLanguage:"選択できる言語は最大8種類です",
+translating:"翻訳中",
+translated:"翻訳完了。保存前に内容を確認してください。",
+partial:"一部の翻訳に失敗しました。空欄は手動で入力できます。",
+failed:"翻訳できませんでした",
+manualReady:"各言語の翻訳を手動で入力できます。",
+needTranslation:"翻訳を1つ以上入力してください",
+copied:"コピーしました",
+copyFailed:"コピーできませんでした",
+saved:"保存しました",
+updated:"更新しました",
+edit:"編集",
+delete:"削除",
+confirmDelete:"このフレーズを削除しますか？",
+deleted:"削除しました",
+favoriteAdded:"お気に入りに追加しました",
+favoriteRemoved:"お気に入りから削除しました",
+invalidBackup:"有効なPHRASE OSバックアップではありません",
+restored:"復元しました",
+restoreConfirm:"バックアップ内のフレーズを既存データに統合しますか？",
+backupDone:"バックアップを作成しました",
+storageError:"端末への保存に失敗しました。空き容量やブラウザ設定を確認してください。",
+light:"ライト",
+dark:"ダーク",
+resultPlaceholder:"翻訳を入力・編集",
+discard:"編集中の内容を破棄しますか？",
+singular:"件",
+plural:"件"
+},
+en:{
+subtitle:"Multilingual phrase learning and translation",
+languages:"Selected languages",
+addLanguage:"+ Language",
+close:"Close",
+languageSearch:"Search languages by name",
+translator:"Translator",
+sourceLanguage:"Source language",
+phrase:"Text to translate",
+phrasePlaceholder:"Enter a phrase to translate",
+translate:"Translate all",
+manual:"Enter manually",
+clear:"Clear",
+privacy:"Automatic translation uses an external service. Do not enter personal or confidential information. Translation accuracy and usage limits depend on the provider.",
+results:"Translation results",
+copy:"Copy",
+copyAll:"Copy all",
+category:"Category",
+note:"Notes",
+notePlaceholder:"Pronunciation, usage, nuances, etc.",
+savePhrase:"Save phrase",
+updatePhrase:"Save changes",
+cancel:"Close",
+overview:"Overview",
+savedPhrases:"Saved phrases",
+favorites:"Favorites",
+phrasebook:"Phrasebook",
+search:"Search phrases, languages or notes",
+all:"All",
+allCategories:"All categories",
+dataManagement:"Data management",
+backup:"Backup",
+restore:"Restore",
+backupNotice:"Data is stored locally on this device. Back up regularly. Restoring merges backup phrases with existing data.",
+empty:"No saved phrases yet",
+noMatches:"No matching phrases",
+noLanguages:"No matching languages",
+enterPhrase:"Enter a phrase first",
+tooLong:"Please use no more than 500 UTF-8 bytes",
+selectTargets:"Select a language other than the source language",
+minimumLanguage:"Select at least one language",
+maximumLanguage:"Select up to eight languages",
+translating:"Translating",
+translated:"Translation complete. Review before saving.",
+partial:"Some translations failed. Fill in empty results manually.",
+failed:"Translation failed",
+manualReady:"Enter each translation manually.",
+needTranslation:"Enter at least one translation",
+copied:"Copied",
+copyFailed:"Could not copy",
+saved:"Saved",
+updated:"Updated",
+edit:"Edit",
+delete:"Delete",
+confirmDelete:"Delete this phrase?",
+deleted:"Deleted",
+favoriteAdded:"Added to favorites",
+favoriteRemoved:"Removed from favorites",
+invalidBackup:"Invalid PHRASE OS backup",
+restored:"Restored",
+restoreConfirm:"Merge backup phrases with your existing data?",
+backupDone:"Backup created",
+storageError:"Could not save locally. Check available storage and browser settings.",
+light:"Light",
+dark:"Dark",
+resultPlaceholder:"Enter or edit translation",
+discard:"Discard the current draft?",
+singular:"phrase",
+plural:"phrases"
+}
+};
+
+const $=id=>document.getElementById(id);
+const defaults=()=>({
+ui:"ja",
+theme:"dark",
+selected:["ja","en","fr"],
+source:"ja",
+phrases:[]
+});
+
+function validLanguage(code){
+return LANGUAGES.some(l=>l[0]===code);
+}
+
+function validPhrase(p){
+return p&&typeof p.id==="string"&&
+typeof p.text==="string"&&
+p.text.trim()&&
+validLanguage(p.source)&&
+p.translations&&
+typeof p.translations==="object"&&
+!Array.isArray(p.translations)&&
+Object.entries(p.translations).every(([k,v])=>
+validLanguage(k)&&typeof v==="string")&&
+Object.values(p.translations).some(v=>v.trim())&&
+typeof p.createdAt==="string"&&
+Number.isFinite(Date.parse(p.createdAt));
+}
+
+function normalize(raw){
+const d=defaults();
+if(!raw||typeof raw!=="object")return d;
+d.ui=raw.ui==="en"?"en":"ja";
+d.theme=raw.theme==="light"?"light":"dark";
+if(Array.isArray(raw.selected)){
+const a=[...new Set(raw.selected.filter(validLanguage))].slice(0,8);
+if(a.length)d.selected=a;
+}
+if(validLanguage(raw.source))d.source=raw.source;
+if(!d.selected.includes(d.source)){
+d.selected=[d.source,...d.selected].slice(0,8);
+}
+if(Array.isArray(raw.phrases)){
+const seen=new Set();
+d.phrases=raw.phrases.filter(p=>{
+if(!validPhrase(p)||seen.has(p.id))return false;
+seen.add(p.id);
+return true;
+}).map(p=>({
+id:p.id,
+text:p.text,
+source:p.source,
+translations:{...p.translations},
+category:Object.hasOwn(CATEGORIES,p.category)?p.category:"other",
+note:typeof p.note==="string"?p.note:"",
+favorite:!!p.favorite,
+createdAt:p.createdAt,
+updatedAt:typeof p.updatedAt==="string"&&
+Number.isFinite(Date.parse(p.updatedAt))?
+p.updatedAt:p.createdAt
+}));
+}
+return d;
+}
+
+let loadError=false;
+function load(){
+try{
+const raw=localStorage.getItem(KEY);
+return raw?normalize(JSON.parse(raw)):defaults();
+}catch(e){
+loadError=true;
+return defaults();
+}
+}
+
+let state=load();
+let draft=null;
+let editingId=null;
+let filter="all";
+let busy=false;
+let toastTimer;
+let statusKey="";
+let statusError=false;
+
+const t=k=>TEXT[state.ui][k]||k;
+
+function persist(){
+try{
+localStorage.setItem(KEY,JSON.stringify(state));
+return true;
+}catch(e){
+toast(t("storageError"));
+return false;
+}
+}
+
+function changeState(next){
+const previous=state;
+state=next;
+if(persist())return true;
+state=previous;
+return false;
+}
+
+function language(code){
+return LANGUAGES.find(l=>l[0]===code);
+}
+
+function languageName(code){
+const l=language(code);
+return l?l[state.ui==="ja"?1:2]:code;
+}
+
+function languageLabel(code){
+const l=language(code);
+return l?l[4]+" "+languageName(code):code;
+}
+
+function categoryName(code){
+const c=CATEGORIES[code]||CATEGORIES.other;
+return c[state.ui==="ja"?0:1];
+}
+
+function normalizeSearch(s){
+return String(s).normalize("NFKC")
+.toLowerCase()
+.replace(/[\u30a1-\u30f6]/g,
+c=>String.fromCharCode(c.charCodeAt(0)-96))
+.normalize("NFD")
+.replace(/[\u0300-\u036f]/g,"")
+.trim();
+}
+
+function node(tag,cls,text){
+const el=document.createElement(tag);
+if(cls)el.className=cls;
+if(text!==undefined)el.textContent=text;
+return el;
+}
+
+function btn(label,fn,cls="small"){
+const b=node("button",cls,label);
+b.type="button";
+b.addEventListener("click",fn);
+return b;
+}
+
+function option(value,label){
+const o=node("option","",label);
+o.value=value;
+return o;
+}
+
+function toast(message){
+$("toast").textContent=message;
+$("toast").classList.remove("hidden");
+clearTimeout(toastTimer);
+toastTimer=setTimeout(()=>
+$("toast").classList.add("hidden"),2400);
+}
+
+function setStatus(key="",error=false){
+statusKey=key;
+statusError=error;
+renderStatus();
+}
+
+function renderStatus(){
+$("translationStatus").textContent=
+statusKey?t(statusKey):"";
+$("translationStatus").classList.toggle("error",statusError);
+}
+
+function applyUI(){
+document.documentElement.lang=state.ui;
+document.documentElement.dataset.theme=state.theme;
+document.querySelector('meta[name="theme-color"]').content=
+state.theme==="dark"?"#0c1421":"#f2f5fa";
+
+document.querySelectorAll("[data-i]").forEach(el=>{
+el.textContent=t(el.dataset.i);
+});
+
+$("langToggle").textContent=state.ui==="ja"?"EN":"JP";
+$("themeToggle").textContent=
+state.theme==="dark"?t("light"):t("dark");
+
+$("languageSearch").placeholder=t("languageSearch");
+$("phraseInput").placeholder=t("phrasePlaceholder");
+$("phraseSearch").placeholder=t("search");
+$("note").placeholder=t("notePlaceholder");
+
+renderSelected();
+renderSource();
+renderLanguages();
+renderCategories();
+renderStatus();
+renderResults();
+renderHistory();
+updateBytes();
+}
+
+function toggleUI(){
+if(busy)return;
+if(changeState({...state,ui:state.ui==="ja"?"en":"ja"})){
+applyUI();
+}
+}
+
+function toggleTheme(){
+if(changeState({...state,theme:state.theme==="dark"?"light":"dark"})){
+applyUI();
+}
+}
+
+function renderSelected(){
+const root=$("selectedLanguages");
+root.replaceChildren();
+state.selected.forEach(code=>{
+const l=language(code);
+const b=btn(l[4]+" "+l[3]+
+(code===state.source?"":" ×"),
+()=>removeLanguage(code),"chip active");
+b.setAttribute("aria-label",languageName(code));
+b.disabled=busy||code===state.source;
+root.append(b);
+});
+$("addLanguageBtn").textContent=
+$("languagePicker").classList.contains("hidden")?
+t("addLanguage"):t("close");
+$("addLanguageBtn").disabled=busy;
+}
+
+function renderSource(){
+const el=$("source");
+el.replaceChildren();
+LANGUAGES.forEach(l=>el.append(option(l[0],languageLabel(l[0]))));
+el.value=state.source;
+el.disabled=busy;
+}
+
+function changeSource(){
+const source=$("source").value;
+if(busy)return;
+if(draft&&!confirm(t("discard"))){
+$("source").value=state.source;
+return;
+}
+let selected=[...state.selected];
+if(!selected.includes(source)){
+selected.unshift(source);
+selected=selected.slice(0,8);
+}
+if(changeState({...state,source,selected})){
+resetResults();
+applyUI();
+}else{
+renderSource();
+}
+}
+
+function toggleLanguages(){
+if(busy)return;
+$("languagePicker").classList.toggle("hidden");
+renderSelected();
+renderLanguages();
+}
+
+function renderLanguages(){
+const q=normalizeSearch($("languageSearch").value);
+const root=$("languageList");
+root.replaceChildren();
+const matches=LANGUAGES.filter(l=>
+normalizeSearch(l.join(" ")).includes(q));
+matches.forEach(l=>{
+const active=state.selected.includes(l[0]);
+const b=btn(languageLabel(l[0])+
+" ("+l[3]+") "+(active?"✓":"+"),
+()=>toggleLanguage(l[0]),"language-item");
+b.classList.toggle("active",active);
+b.disabled=busy||l[0]===state.source;
+root.append(b);
+});
+if(!matches.length)root.append(node("div","empty",t("noLanguages")));
+}
+
+function toggleLanguage(code){
+if(busy)return;
+if(state.selected.includes(code)){
+removeLanguage(code);
+return;
+}
+if(state.selected.length>=8){
+toast(t("maximumLanguage"));
+return;
+}
+if(changeState({...state,selected:[...state.selected,code]})){
+if(draft&&!Object.hasOwn(draft.translations,code)){
+draft.translations[code]="";
+renderResults();
+}
+renderSelected();
+renderLanguages();
+}
+}
+
+function removeLanguage(code){
+if(busy||code===state.source)return;
+if(state.selected.length<=1){
+toast(t("minimumLanguage"));
+return;
+}
+if(changeState({...state,selected:state.selected.filter(x=>x!==code)})){
+if(draft){
+delete draft.translations[code];
+renderResults();
+}
+renderSelected();
+renderLanguages();
+}
+}
+
+function renderCategories(){
+const current=draft?.category||$("category").value||"daily";
+const currentFilter=$("categoryFilter").value||"all";
+$("category").replaceChildren();
+$("categoryFilter").replaceChildren(option("all",t("allCategories")));
+Object.keys(CATEGORIES).forEach(k=>{
+$("category").append(option(k,categoryName(k)));
+$("categoryFilter").append(option(k,categoryName(k)));
+});
+$("category").value=Object.hasOwn(CATEGORIES,current)?current:"daily";
+$("categoryFilter").value=currentFilter;
+}
+
+$("category").addEventListener("change",()=>{
+if(draft)draft.category=$("category").value;
+});
+
+$("note").addEventListener("input",()=>{
+if(draft)draft.note=$("note").value;
+});
+
+function byteLength(s){
+return new TextEncoder().encode(s).length;
+}
+
+function updateBytes(){
+const n=byteLength($("phraseInput").value.trim());
+$("byteCount").textContent=n+" / 500 bytes";
+$("byteCount").classList.toggle("error",n>500);
+}
+
+function inputChanged(){
+updateBytes();
+if(draft){
+draft.text=$("phraseInput").value;
+renderSourceText();
+}
+setStatus();
+}
+
+function renderSourceText(){
+const el=$("draftSourceText");
+if(el&&draft)el.textContent=draft.text;
+}
+
+function validateInput(checkLength){
+const text=$("phraseInput").value.trim();
+if(!text){
+setStatus("enterPhrase",true);
+return null;
+}
+if(checkLength&&byteLength(text)>500){
+setStatus("tooLong",true);
+return null;
+}
+const targets=state.selected.filter(c=>c!==state.source);
+if(!targets.length){
+setStatus("selectTargets",true);
+return null;
+}
+return {text,targets};
+}
+
+function prepareDraft(text,targets,preserve=false){
+const previous=preserve?draft:null;
+const translations={};
+targets.forEach(code=>{
+translations[code]=previous?.translations?.[code]||"";
+});
+draft={
+text,
+source:state.source,
+translations,
+category:previous?.category||"daily",
+note:previous?.note||"",
+favorite:previous?.favorite||false
+};
+}
+
+function setBusy(value){
+busy=value;
+$("translateBtn").disabled=value;
+$("phraseInput").disabled=value;
+$("source").disabled=value;
+$("saveBtn").disabled=value;
+document.querySelectorAll(
+"#resultSection button,#resultSection textarea,#resultSection select"
+).forEach(el=>el.disabled=value);
+renderSelected();
+renderLanguages();
+renderHistory();
+}
+
+function decodeEntities(value){
+const doc=new DOMParser().parseFromString(
+"<textarea>"+String(value).replace(/</g,"&lt;")+"</textarea>",
+"text/html");
+return doc.querySelector("textarea").value;
+}
+
+async function translateOne(text,source,target){
+const params=new URLSearchParams({
+q:text,
+langpair:source+"|"+target,
+mt:"1"
+});
+const controller=new AbortController();
+const timeout=setTimeout(()=>controller.abort(),15000);
+try{
+const response=await fetch(
+"https://api.mymemory.translated.net/get?"+params,
+{
+signal:controller.signal,
+credentials:"omit",
+cache:"no-store"
+}
+);
+if(!response.ok)throw new Error("HTTP "+response.status);
+const json=await response.json();
+if(Number(json.responseStatus)!==200){
+throw new Error("Translation unavailable");
+}
+const translated=json.responseData?.translatedText;
+if(typeof translated!=="string"||
+!translated.trim()||
+/MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID LANGUAGE PAIR/i.test(translated)){
+throw new Error("Invalid translation");
+}
+return decodeEntities(translated);
+}finally{
+clearTimeout(timeout);
+}
+}
+
+async function translateAll(){
+if(busy)return;
+const input=validateInput(true);
+if(!input)return;
+
+prepareDraft(input.text,input.targets,true);
+renderResults();
+setBusy(true);
+setStatus("translating");
+
+let failures=0;
+try{
+const jobs=input.targets.map(async(code)=>{
+try{
+const value=await translateOne(input.text,draft.source,code);
+return {code,value,ok:true};
+}catch(e){
+return {code,ok:false};
+}
+});
+const results=await Promise.all(jobs);
+results.forEach(result=>{
+if(result.ok){
+draft.translations[result.code]=result.value;
+}else{
+failures++;
+}
+});
+setStatus(failures?"partial":"translated",failures>0);
+}finally{
+setBusy(false);
+renderResults();
+}
+}
+
+function manualResults(){
+if(busy)return;
+const input=validateInput(false);
+if(!input)return;
+prepareDraft(input.text,input.targets,true);
+renderResults();
+setStatus("manualReady");
+}
+
+function renderResults(){
+const section=$("resultSection");
+const root=$("results");
+root.replaceChildren();
+if(!draft){
+section.classList.add("hidden");
+return;
+}
+section.classList.remove("hidden");
+
+const original=node("div","result");
+const originalTop=node("div","row between");
+originalTop.append(
+node("h3","",languageLabel(draft.source)),
+btn(t("copy"),()=>copyText(draft.text))
+);
+const originalText=node("div","result-source",draft.text);
+originalText.id="draftSourceText";
+original.append(originalTop,originalText);
+root.append(original);
+
+Object.entries(draft.translations).forEach(([code,value])=>{
+const box=node("div","result");
+const top=node("div","row between");
+top.append(
+node("h3","",languageLabel(code)),
+btn(t("copy"),()=>copyText(draft.translations[code]||""))
+);
+const area=node("textarea");
+area.value=value;
+area.placeholder=t("resultPlaceholder");
+area.setAttribute("aria-label",languageName(code));
+area.dir="auto";
+area.addEventListener("input",()=>{
+draft.translations[code]=area.value;
+});
+box.append(top,area);
+root.append(box);
+});
+$("category").value=draft.category;
+$("note").value=draft.note;
+$("saveBtn").textContent=t(editingId?"updatePhrase":"savePhrase");
+}
+
+async function copyText(text){
+if(!text)return;
+try{
+if(navigator.clipboard&&window.isSecureContext){
+await navigator.clipboard.writeText(text);
+}else{
+const temp=document.createElement("textarea");
+temp.value=text;
+temp.style.position="fixed";
+temp.style.left="-9999px";
+document.body.append(temp);
+temp.select();
+const ok=document.execCommand("copy");
+temp.remove();
+if(!ok)throw new Error("copy");
+}
+toast(t("copied"));
+}catch(e){
+toast(t("copyFailed"));
+}
+}
+
+function phraseAsText(p){
+return [
+languageLabel(p.source)+"\n"+p.text,
+...Object.entries(p.translations)
+.filter(([,v])=>v.trim())
+.map(([k,v])=>languageLabel(k)+"\n"+v)
+].join("\n\n");
+}
+
+function copyAll(){
+if(draft)copyText(phraseAsText(draft));
+}
+
+function makeId(){
+return globalThis.crypto?.randomUUID?.()||
+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);
+}
+
+function savePhrase(){
+if(busy||!draft)return;
+const text=$("phraseInput").value.trim();
+if(!text){
+toast(t("enterPhrase"));
+return;
+}
+const translations=Object.fromEntries(
+Object.entries(draft.translations)
+.filter(([code,value])=>
+code!==draft.source&&value.trim())
+.map(([code,value])=>[code,value.trim()])
+);
+if(!Object.keys(translations).length){
+toast(t("needTranslation"));
+return;
+}
+const old=state.phrases.find(p=>p.id===editingId);
+const now=new Date().toISOString();
+const phrase={
+id:old?.id||makeId(),
+text,
+source:draft.source,
+translations,
+category:$("category").value,
+note:$("note").value.trim(),
+favorite:old?.favorite||draft.favorite||false,
+createdAt:old?.createdAt||now,
+updatedAt:now
+};
+const phrases=old?
+state.phrases.map(p=>p.id===old.id?phrase:p):
+[phrase,...state.phrases];
+
+if(changeState({...state,phrases})){
+toast(t(old?"updated":"saved"));
+resetResults();
+$("phraseInput").value="";
+updateBytes();
+renderHistory();
+setStatus();
+}
+}
+
+function resetResults(){
+draft=null;
+editingId=null;
+$("resultSection").classList.add("hidden");
+$("note").value="";
+$("category").value="daily";
+setStatus();
+}
+
+function cancelEdit(){
+if(busy)return;
+resetResults();
+}
+
+function clearDraft(){
+if(busy)return;
+if(draft&&!confirm(t("discard")))return;
+resetResults();
+$("phraseInput").value="";
+updateBytes();
+}
+
+function setFilter(value){
+filter=value;
+renderHistory();
+}
+
+function formatDate(value){
+const date=new Date(value);
+return Number.isFinite(date.getTime())?
+new Intl.DateTimeFormat(
+state.ui==="ja"?"ja-JP":"en-US",
+{year:"numeric",month:"short",day:"numeric"}
+).format(date):"";
+}
+
+function renderHistory(){
+$("totalCount").textContent=state.phrases.length.toLocaleString(state.ui);
+$("favoriteCount").textContent=
+state.phrases.filter(p=>p.favorite).length.toLocaleString(state.ui);
+$("allFilter").classList.toggle("active",filter==="all");
+$("favFilter").classList.toggle("active",filter==="favorite");
+
+const q=normalizeSearch($("phraseSearch").value);
+const category=$("categoryFilter").value||"all";
+
+const phrases=[...state.phrases]
+.filter(p=>{
+if(filter==="favorite"&&!p.favorite)return false;
+if(category!=="all"&&p.category!==category)return false;
+const terms=[
+p.text,p.note,categoryName(p.category),
+language(p.source)?.join(" ")||"",
+...Object.entries(p.translations).flatMap(([k,v])=>
+[language(k)?.join(" ")||"",v])
+];
+return normalizeSearch(terms.join(" ")).includes(q);
+})
+.sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt));
+
+const root=$("history");
+root.replaceChildren();
+root.append(node("p","muted",
+phrases.length+" "+t(phrases.length===1?"singular":"plural")));
+
+if(!phrases.length){
+root.append(node("div","empty",
+t(state.phrases.length?"noMatches":"empty")));
+return;
+}
+
+phrases.forEach(p=>{
+const item=node("article","history");
+const top=node("div","row between");
+const meta=node("div","row wrap");
+meta.append(
+node("span","category",categoryName(p.category)),
+node("small","",formatDate(p.createdAt))
+);
+const favorite=btn(p.favorite?"★":"☆",
+()=>toggleFavorite(p.id),
+"small "+(p.favorite?"fav":""));
+favorite.disabled=busy;
+favorite.setAttribute("aria-label",t("favorites"));
+top.append(meta,favorite);
+
+item.append(top,
+node("small","",languageLabel(p.source)),
+node("div","history-text",p.text));
+
+Object.entries(p.translations).forEach(([code,value])=>{
+const line=node("div","translation");
+line.append(
+node("b","",languageLabel(code)),
+document.createTextNode(value)
+);
+item.append(line);
+});
+
+if(p.note)item.append(node("p","muted",p.note));
+
+const actions=node("div","row wrap");
+const editButton=btn(t("edit"),()=>editPhrase(p.id));
+const deleteButton=btn(t("delete"),()=>deletePhrase(p.id),"small danger");
+editButton.disabled=busy;
+deleteButton.disabled=busy;
+actions.append(
+btn(t("copyAll"),()=>copyText(phraseAsText(p))),
+editButton,
+deleteButton
+);
+item.append(actions);
+root.append(item);
+});
+}
+
+function toggleFavorite(id){
+if(busy)return;
+const p=state.phrases.find(x=>x.id===id);
+if(!p)return;
+const phrases=state.phrases.map(x=>x.id===id?
+{...x,favorite:!x.favorite,updatedAt:new Date().toISOString()}:x);
+if(changeState({...state,phrases})){
+renderHistory();
+toast(t(p.favorite?"favoriteRemoved":"favoriteAdded"));
+}
+}
+
+function editPhrase(id){
+if(busy)return;
+const p=state.phrases.find(x=>x.id===id);
+if(!p)return;
+if(draft&&!confirm(t("discard")))return;
+
+const selected=[...new Set([p.source,...Object.keys(p.translations)])].slice(0,8);
+if(!changeState({...state,selected,source:p.source}))return;
+
+editingId=id;
+draft={
+text:p.text,
+source:p.source,
+translations:{...p.translations},
+category:p.category,
+note:p.note,
+favorite:p.favorite
+};
+$("phraseInput").value=p.text;
+applyUI();
+setStatus();
+$("resultSection").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function deletePhrase(id){
+if(busy||!confirm(t("confirmDelete")))return;
+if(changeState({...state,phrases:state.phrases.filter(p=>p.id!==id)})){
+if(editingId===id)resetResults();
+renderHistory();
+toast(t("deleted"));
+}
+}
+
+function backupName(){
+const d=new Date();
+const z=n=>String(n).padStart(2,"0");
+return "phrase-os-backup-"+
+d.getFullYear()+"-"+
+z(d.getMonth()+1)+"-"+
+z(d.getDate())+"-"+
+z(d.getHours())+
+z(d.getMinutes())+
+z(d.getSeconds())+".json";
+}
+
+function exportBackup(){
+const payload={
+app:"PHRASE OS",
+version:"1.0.0",
+exportedAt:new Date().toISOString(),
+data:state
+};
+const blob=new Blob(
+[JSON.stringify(payload,null,2)],
+{type:"application/json"}
+);
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download=backupName();
+document.body.append(a);
+a.click();
+a.remove();
+setTimeout(()=>URL.revokeObjectURL(url),2000);
+toast(t("backupDone"));
+}
+
+async function restoreBackup(event){
+const file=event.target.files?.[0];
+event.target.value="";
+if(!file||busy)return;
+try{
+const raw=JSON.parse(await file.text());
+if(raw.app!=="PHRASE OS"||
+!raw.data||
+!Array.isArray(raw.data.phrases)||
+!raw.data.phrases.every(validPhrase)){
+throw new Error("invalid");
+}
+
+if(!confirm(t("restoreConfirm")))return;
+
+const imported=normalize(raw.data);
+const merged=new Map(state.phrases.map(p=>[p.id,p]));
+
+imported.phrases.forEach(p=>{
+const old=merged.get(p.id);
+if(!old){
+merged.set(p.id,p);
+}else if(JSON.stringify(old)!==JSON.stringify(p)){
+const duplicate=[...merged.values()].some(x=>
+x.text===p.text&&
+x.source===p.source&&
+JSON.stringify(x.translations)===JSON.stringify(p.translations)&&
+x.category===p.category&&
+x.note===p.note&&
+x.favorite===p.favorite);
+if(!duplicate){
+const id=makeId();
+merged.set(id,{...p,id});
+}
+}
+});
+
+if(changeState({...state,phrases:[...merged.values()]})){
+renderHistory();
+toast(t("restored"));
+}
+}catch(e){
+toast(t("invalidBackup"));
+}
+}
+
+applyUI();
+if(loadError)setStatus("storageError",true);
+</script>
+</body>
+</html>
